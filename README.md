@@ -12,6 +12,7 @@ I built this to keep an eye on devices, websites and services on a network. It c
 - Keeps a history of outages with how long they lasted and why
 - Charts response times over the last hour, day or week
 - Sends Discord alerts, one when something goes down and one when it's back
+- Has a login, so only you can see it or change anything
 
 ![The outage history](screenshots/outages.jpg)
 
@@ -27,15 +28,18 @@ One missed check doesn't mean much, so a device has to miss three in a row befor
 
 A week of checks is about 20,000 rows for each device. SQL Server averages them into small time slots so the chart only has to load about 85 points.
 
+The dashboard uses a normal login. The checker has its own key, which only lets it read the device list and send results. Passwords and keys are saved as hashes.
+
 ## Running it
 
 You need Windows, the .NET 10 SDK, SQL Server LocalDB, Node 22 and Python 3.12.
 
-Set up the database and start the API:
+Set up the database, pick your login and start the API. The setup command also makes the checker's key. Run it again if you forget your password.
 
 ```
 dotnet tool restore
 dotnet ef database update --project api/NetworkMonitor.Api
+dotnet run --project api/NetworkMonitor.Api -- setup
 dotnet run --project api/NetworkMonitor.Api
 ```
 
@@ -74,4 +78,4 @@ cd checker
 
 ## What's missing
 
-There's no login yet, so it should only run on your own computer. If Discord is down when an alert goes out, that alert isn't sent again.
+It isn't set up for HTTPS yet, so it should only run on your own computer. There's only one login, not separate accounts. If Discord is down when an alert goes out, that alert isn't sent again.

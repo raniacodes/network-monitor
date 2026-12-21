@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NetworkMonitor.Api.Alerts;
+using NetworkMonitor.Api.Auth;
 using NetworkMonitor.Api.Data;
 using NetworkMonitor.Api.Models;
 
@@ -8,6 +10,7 @@ namespace NetworkMonitor.Api.Controllers;
 
 [ApiController]
 [Route("api/results")]
+[Authorize(AuthenticationSchemes = AuthSetup.Checker)]
 public class ResultsController(MonitorDb db, DiscordAlerts alerts) : ControllerBase
 {
     // The Python checker posts here

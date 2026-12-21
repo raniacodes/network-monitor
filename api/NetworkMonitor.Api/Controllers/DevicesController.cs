@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NetworkMonitor.Api.Auth;
 using NetworkMonitor.Api.Data;
 using NetworkMonitor.Api.Models;
 
@@ -9,7 +11,9 @@ namespace NetworkMonitor.Api.Controllers;
 [Route("api/devices")]
 public class DevicesController(MonitorDb db) : ControllerBase
 {
+    // The checker needs this list too
     [HttpGet]
+    [Authorize(AuthenticationSchemes = $"{AuthSetup.Browser},{AuthSetup.Checker}")]
     public async Task<IEnumerable<DeviceView>> GetAll()
     {
         var devices = await db.Devices.AsNoTracking().OrderBy(d => d.Name).ToListAsync();

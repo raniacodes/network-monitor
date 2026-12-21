@@ -10,6 +10,7 @@ main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
 header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
 h1 { font-size: 24px; margin: 0; }
 header p { margin: 0; color: #52606b; }
+header div { display: flex; align-items: baseline; gap: 16px; }
 
 .add { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 24px; }
 .add label { display: grid; gap: 4px; font-size: 13px; color: #52606b; }
@@ -54,3 +55,8 @@ h2 { font-size: 18px; margin: 0 0 12px; }
 .chart-details strong { font-size: 16px; color: #1d2730; }
 .chart summary { cursor: pointer; font-size: 14px; color: #52606b; }
 button.name { background: none; border: 0; padding: 0; color: #1d4f91; text-align: left; text-decoration: underline; }
+
+.login { max-width: 320px; padding-top: 15vh; }
+.login form { display: grid; gap: 14px; margin-top: 20px; }
+.login label { display: grid; gap: 4px; font-size: 13px; color: #52606b; }
+.login .error { margin: 0; }

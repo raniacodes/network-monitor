@@ -1,13 +1,16 @@
 import argparse
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import requests
 
 from checks import CHECKS
 
+KEY_FILE = Path(__file__).with_name("key.txt")
 
-def check_device(api, device):
+
+def check_device(api, headers, device):
     check = CHECKS.get(device["checkType"])
     if check is None:
         print(f"  {device['name']}: don't know how to do a {device['checkType']} check")
@@ -16,7 +19,7 @@ def check_device(api, device):
     success, ms, error = check(device["target"])
     print(f"  {device['name']}: {f'ok, {ms} ms' if success else f'FAILED, {error}'}")
 
-    response = requests.post(f"{api}/api/results", timeout=10, json={
+    response = requests.post(f"{api}/api/results", headers=headers, timeout=10, json={
         "deviceId": device["id"],
         "success": success,
         "responseMs": ms,
@@ -28,13 +31,23 @@ def check_device(api, device):
 
 
 def run_once(api, pool):
-    response = requests.get(f"{api}/api/devices", timeout=10)
+    # Read it every round so a new key works without a restart
+    try:
+        headers = {"X-Checker-Key": KEY_FILE.read_text().strip()}
+    except FileNotFoundError:
+        print("no key.txt yet, run the setup command in the README")
+        return
+
+    response = requests.get(f"{api}/api/devices", headers=headers, timeout=10)
+    if response.status_code == 401:
+        print("the API didn't accept the key, run the setup command in the README")
+        return
     response.raise_for_status()
     devices = response.json()
     print(f"{time.strftime('%H:%M:%S')} checking {len(devices)} device(s)")
 
     # Check them all at once, otherwise one dead device holds up the rest
-    for job in [pool.submit(check_device, api, d) for d in devices]:
+    for job in [pool.submit(check_device, api, headers, d) for d in devices]:
         try:
             job.result()
         except requests.RequestException as e:

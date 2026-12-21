@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using NetworkMonitor.Api.Alerts;
+using NetworkMonitor.Api.Auth;
 using NetworkMonitor.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,14 +17,26 @@ builder.Services.AddHttpClient<DiscordAlerts>(http => http.Timeout = TimeSpan.Fr
     // The default logging prints the full link to the console
     .RemoveAllLoggers();
 
+builder.Services.AddLogin();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+if (args is ["setup"])
+{
+    await SetupCommand.RunAsync(app);
+    return;
+}
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

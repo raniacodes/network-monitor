@@ -46,3 +46,5 @@ public record HistoryView(
     DateTimeOffset To,
     List<HistoryPoint> Points,
     List<OutageView> Outages);
+
+public record LoginRequest([MaxLength(50)] string Username, [MaxLength(200)] string Password);

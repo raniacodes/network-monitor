@@ -493,3 +493,6 @@ dist/
 
 # My own files, not part of the project
 _personal/
+
+# The checker's key
+checker/key.txt
