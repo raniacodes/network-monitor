@@ -489,8 +489,6 @@ __pycache__/
 node_modules/
 dist/
 
-.claude/
-
 # My own files, not part of the project
 _personal/
 
