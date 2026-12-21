@@ -21,6 +21,8 @@ services:
     environment:
       ConnectionStrings__MonitorDb: Server=database;Database=NetworkMonitor;User Id=sa;Password=${SQL_PASSWORD:-Monitor_Local_123};TrustServerCertificate=True
       MigrateOnStart: "true"
+      # The checker calls the API by its Docker name
+      AllowedHosts: localhost;api
       KeysFolder: /keys/login
       CheckerKeyFile: /keys/key.txt
       Discord__WebhookUrl: ${DISCORD_WEBHOOK_URL:-}
@@ -45,7 +47,8 @@ services:
   dashboard:
     build: dashboard
     ports:
-      - "127.0.0.1:8080:80"
+      # Change DASHBOARD_PORT in .env if this one is taken
+      - "127.0.0.1:${DASHBOARD_PORT:-8090}:80"
     depends_on:
       - api
     restart: unless-stopped

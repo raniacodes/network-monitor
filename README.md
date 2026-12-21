@@ -41,7 +41,7 @@ docker compose up -d
 docker compose run --rm api setup
 ```
 
-The setup command asks you to pick a login. Then open http://localhost:8080. Add `DISCORD_WEBHOOK_URL` to turn on alerts.
+The setup command asks you to pick a login. Then open http://localhost:8090. Add `DISCORD_WEBHOOK_URL` to turn on alerts.
 
 ## Running it without Docker
 
