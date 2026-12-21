@@ -1,5 +1,7 @@
 # Network monitor
 
+![Tests](https://github.com/raniacodes/network-monitor/actions/workflows/tests.yml/badge.svg)
+
 I built this to keep an eye on devices, websites and services on a network. It checks each one every 30 seconds, shows what's up or down, and sends a Discord message when something breaks or comes back.
 
 ![The dashboard with a list of devices and a response time chart](screenshots/dashboard.jpg)
@@ -30,7 +32,18 @@ A week of checks is about 20,000 rows for each device. SQL Server averages them 
 
 The dashboard uses a normal login. The checker has its own key, which only lets it read the device list and send results. Passwords and keys are saved as hashes.
 
-## Running it
+## Running it with Docker
+
+You need Docker. SQL Server's license has to be accepted before it will run, so read it first and set `ACCEPT_EULA=Y` if you agree.
+
+```
+docker compose up -d
+docker compose run --rm api setup
+```
+
+The setup command asks you to pick a login. Then open http://localhost:8080. Add `DISCORD_WEBHOOK_URL` to turn on alerts.
+
+## Running it without Docker
 
 You need Windows, the .NET 10 SDK, SQL Server LocalDB, Node 22 and Python 3.12.
 
@@ -69,6 +82,8 @@ dotnet user-secrets set "Discord:WebhookUrl" "your link" --project api/NetworkMo
 ```
 
 ## Tests
+
+These run on GitHub every time I upload something. To run them yourself:
 
 ```
 dotnet test

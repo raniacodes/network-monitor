@@ -1,4 +1,5 @@
 import argparse
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -7,7 +8,8 @@ import requests
 
 from checks import CHECKS
 
-KEY_FILE = Path(__file__).with_name("key.txt")
+# Docker keeps it somewhere else
+KEY_FILE = Path(os.environ.get("MONITOR_KEY_FILE") or Path(__file__).with_name("key.txt"))
 
 
 def check_device(api, headers, device):
@@ -56,7 +58,7 @@ def run_once(api, pool):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--api", default="http://localhost:5080")
+    parser.add_argument("--api", default=os.environ.get("MONITOR_API", "http://localhost:5080"))
     parser.add_argument("--every", type=int, default=30, help="seconds between rounds")
     parser.add_argument("--once", action="store_true", help="do one round and stop")
     args = parser.parse_args()

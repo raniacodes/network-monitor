@@ -1,0 +1,55 @@
+# Starts everything: docker compose up -d
+# Then pick a login: docker compose run --rm api setup
+
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      # Running SQL Server means agreeing to Microsoft's license, so you have to say yes yourself
+      ACCEPT_EULA: ${ACCEPT_EULA:?Set ACCEPT_EULA=Y to accept the SQL Server license}
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:-Monitor_Local_123}
+    # No ports, so only the API can reach it
+    volumes:
+      - database:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" -b
+      interval: 5s
+      retries: 30
+
+  api:
+    build: api/NetworkMonitor.Api
+    environment:
+      ConnectionStrings__MonitorDb: Server=database;Database=NetworkMonitor;User Id=sa;Password=${SQL_PASSWORD:-Monitor_Local_123};TrustServerCertificate=True
+      MigrateOnStart: "true"
+      KeysFolder: /keys/login
+      CheckerKeyFile: /keys/key.txt
+      Discord__WebhookUrl: ${DISCORD_WEBHOOK_URL:-}
+    volumes:
+      - keys:/keys
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  checker:
+    build: checker
+    environment:
+      MONITOR_API: http://api:8080
+      MONITOR_KEY_FILE: /keys/key.txt
+    volumes:
+      - keys:/keys:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  dashboard:
+    build: dashboard
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  database:
+  keys:

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using NetworkMonitor.Api.Alerts;
 using NetworkMonitor.Api.Auth;
@@ -19,9 +20,21 @@ builder.Services.AddHttpClient<DiscordAlerts>(http => http.Timeout = TimeSpan.Fr
 
 builder.Services.AddLogin();
 
+// Login cookies are signed with these keys. Docker throws them away on every restart
+// unless they're kept in a volume, which would log everyone out.
+if (builder.Configuration["KeysFolder"] is { } keysFolder)
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysFolder));
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Docker starts with an empty database, so there's nobody to run the migrations by hand
+if (app.Configuration.GetValue<bool>("MigrateOnStart"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<MonitorDb>().Database.MigrateAsync();
+}
 
 if (args is ["setup"])
 {
