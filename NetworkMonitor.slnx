@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/api/">
+    <Project Path="api/NetworkMonitor.Api/NetworkMonitor.Api.csproj" />
+    <Project Path="api/NetworkMonitor.Tests/NetworkMonitor.Tests.csproj" />
+  </Folder>
+</Solution>
